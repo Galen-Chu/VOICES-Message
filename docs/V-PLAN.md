@@ -41,7 +41,7 @@
 - **V0(✅ 2026-10-14)**:repo 與文件(V-PLAN/README/CLAUDE/LICENSE)、骨架(可建置可測試可部署)、設計系統、首批純邏輯:`src/utils/audioKind.ts`(音檔類型偵測)+ `src/utils/recorderMime.ts`(錄音格式探測)+ 測試;CI(test→contrast→build→E2E)與 Pages 部署管線。
 - **V1 瀏覽器錄音機(✅ 2026-11-13)**:MediaRecorder 錄音(暫停/續錄,暫停時間不計入時長)、播放、下載(副檔名依偵測格式 webm/m4a/…)、錄音記錄(僅 metadata,localStorage `voices-message:v1`)+ 標題/說明 inline 編輯 + 刪除確認 Modal;麥克風權限與不支援環境的誠實降級(每錯誤碼一條可行動文案)。IA=三頁籤(聲管 Dashboard/錄音機 Record/錄音記錄 Records,hash 深連結);音檔本體僅存分頁記憶體——重新整理後記錄頁誠實標示「音檔已不在此工作階段」而非假裝可播。45 測/對比度/E2E 4(含 headless 無麥克風權限降級路徑)全綠。
 - **V2 講稿與 AI(✅ 2026-12-13 完成)**:本地音檔匯入(`RecordPage`,探測時長、僅記憶體不落地)、錄前提詞大綱與錄後講稿欄位(`RecordingMeta.transcript`,向後相容舊 `voices-message:v1`)、Gemini BYOK 音訊轉逐字稿與社群貼文草稿(`services/gemini/{keyStore,audioAi}.ts` + `useVoiceAi` + `VoiceAiModals`,沿用 IA-D8 唯讀文管庫金鑰、15MB inline 閘門、人審 Modal 與 AbortController 停止)、家族交接寫入端(`services/family/handoff.ts`,透過 `family:handoff:v1` 將整理後的講稿/草稿一鍵送往文管庫或媒管庫,兩端收件匣同步擴充接收 `'voices-message'`)。**2026-11-13 擴充:TTS 配音與字幕架構另立 `docs/TTS-PLAN.md` 規劃(TD 編號決議)**。
-- **V3 音轉影片分發**:canvas 波形+封面圖合成影片(純前端),交媒管庫發佈(family handoff 檔案或重選)。
+- **V3 音轉影片分發(✅ 2026-12-13 完成)**:純前端零後端 Canvas 波形＋選填封面圖合成(`src/utils/audioVideo.ts` 純邏輯 + 6 測、`src/services/videoExport.ts` Web Audio + `captureStream` + `MediaRecorder`、`src/components/VideoExportModal.tsx`),支援 9:16 Reels/Shorts、1:1 方形、16:9 YouTube 三畫幅與四種配色主題,即時預覽與進度條、取消與不支援環境誠實降級;產出影片僅存分頁記憶體供下載,並提供一鍵把講稿送至媒管庫(`family:handoff:v1` + `#handoff`)銜接發佈。
 - **遠期 Podcast RSS**:音檔託管(Firstory/SoundOn API 或自建 R2)→ 觸發後端決策,與媒管庫 M3 圖床共用同一個「後端資料邊界」大定案,不逐案判。
 
 ## 5. 與家族的整合(沿用文管庫 `docs/IA-PLAN.md` §3.2 契約)

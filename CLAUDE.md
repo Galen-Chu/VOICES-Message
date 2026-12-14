@@ -53,8 +53,8 @@ npm run test:typography  # 字體規格稽核(scripts/typography-audit.mjs;2026-
 
 ## 現況與開發待辦(2026-12-13)
 
-- **現況**:57 測(+12)/對比度 32 項/字體稽核/建置/E2E 6 全綠。
+- **現況**:63 測(+6)/對比度 32 項/字體稽核/建置/E2E 6 全綠。V1 錄音機、V2 講稿與 AI 語音轉寫、**V3 純前端音轉影片(`utils/audioVideo.ts` + `services/videoExport.ts` + `VideoExportModal.tsx`)**全數到位,全程零後端、音檔與合成影片絕不落地。
 - ~~V1 瀏覽器錄音機~~(**2026-11-13 完成**:錄/暫停/續錄/停止、播放、下載、錄音記錄 metadata 落地、inline 編輯、刪除確認 Modal、誠實降級)
 - ~~V2 講稿與 AI 語音轉寫~~(**2026-12-13 完成**:本地音檔匯入、錄前提詞大綱與錄後講稿欄位、Gemini BYOK 語音轉逐字稿／社群貼文草稿、IA-D8 唯讀文管庫金鑰、`family:handoff:v1` 一鍵送至文管庫與媒管庫;TTS 配音另見 `docs/TTS-PLAN.md`,TD-3 本機引擎拍板前不安裝)
-- V3 音轉影片:canvas 波形+封面合成 → 交媒管庫發佈
-- 遠期:Podcast RSS(觸發後端決策,與媒管庫 M3 圖床共用一次大定案)
+- ~~V3 音轉影片~~(**2026-12-13 完成**:純前端 Canvas 波形＋選填封面圖合成 9:16 Reels/Shorts、1:1、16:9 影片下載,並一鍵把講稿送往媒管庫銜接發佈)
+- 遠期:Podcast RSS(觸發後端決策,可複用媒管庫 M3 Cloudflare R2 基礎設施)
