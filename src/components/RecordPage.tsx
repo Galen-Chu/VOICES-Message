@@ -1,7 +1,8 @@
 /**
- * 編發器頁(V1,2026-11-20 前名「錄音機 Record」):狀態機 UI(idle/starting/recording ⇄ paused/error)+ 誠實降級。
- * 瀏覽器能力檢查在 render 時一次(recorderSupported);實際啟動的錯誤由 hook 狀態回報。
- * 停止後結果交 App 層(onRecordingDone)——存 metadata + 保留記憶體音檔給記錄頁。
+ * 編發器頁(V1 錄音 + V2 本地音檔匯入與錄前講稿大綱):
+ * - MediaRecorder 狀態機 UI(idle/starting/recording ⇄ paused/error)+ 誠實降級
+ * - 本地音檔匯入(僅記憶體,絕不落地;自動探測時長,失敗退 0)
+ * - 錄音大綱/提詞講稿(選填,停止錄音或匯入時自動帶入該筆記錄的講稿欄)
  */
 import { useState } from 'react';
 import { RECORDER_ERROR_COPY, REC_COPY } from '../constants';
@@ -9,12 +10,42 @@ import { recorderSupported, useRecorder, type RecordingResult } from '../hooks/u
 import { formatDuration } from '../utils/format';
 
 interface RecordPageProps {
-  onRecordingDone: (result: RecordingResult) => void;
+  onRecordingDone: (result: RecordingResult, initialTranscript: string) => void;
+  onImportAudio: (file: File, durationSec: number, initialTranscript: string) => void;
 }
 
-export default function RecordPage({ onRecordingDone }: RecordPageProps) {
+/** 透過暫時 object URL 探測本地音檔時長(秒);不支援或失敗安全退回 0。 */
+function probeAudioDuration(file: File): Promise<number> {
+  if (typeof Audio === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) {
+    return Promise.resolve(0);
+  }
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const audio = new Audio();
+    let settled = false;
+    const finish = (sec: number) => {
+      if (settled) return;
+      settled = true;
+      URL.revokeObjectURL(url);
+      resolve(Number.isFinite(sec) && sec > 0 ? sec : 0);
+    };
+    const timer = window.setTimeout(() => finish(0), 2500);
+    audio.onloadedmetadata = () => {
+      window.clearTimeout(timer);
+      finish(audio.duration);
+    };
+    audio.onerror = () => {
+      window.clearTimeout(timer);
+      finish(0);
+    };
+    audio.src = url;
+  });
+}
+
+export default function RecordPage({ onRecordingDone, onImportAudio }: RecordPageProps) {
   const rec = useRecorder();
   const [supported] = useState(() => recorderSupported());
+  const [script, setScript] = useState('');
 
   const statusLabel =
     rec.status === 'recording'
@@ -25,7 +56,16 @@ export default function RecordPage({ onRecordingDone }: RecordPageProps) {
 
   const onStop = async () => {
     const result = await rec.stop();
-    if (result) onRecordingDone(result);
+    if (result) {
+      onRecordingDone(result, script.trim());
+      setScript('');
+    }
+  };
+
+  const handleImport = async (file: File) => {
+    const durationSec = await probeAudioDuration(file);
+    onImportAudio(file, durationSec, script.trim());
+    setScript('');
   };
 
   return (
@@ -48,29 +88,57 @@ export default function RecordPage({ onRecordingDone }: RecordPageProps) {
           </span>
         </div>
 
-        {supported ? (
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            {(rec.status === 'idle' || rec.status === 'starting') && (
-              <button type="button" className="btn btn-primary" onClick={rec.start} disabled={rec.status === 'starting'}>
-                {rec.status === 'starting' ? REC_COPY.startingBtn : `🎙️ ${REC_COPY.startBtn}`}
-              </button>
-            )}
-            {(rec.status === 'recording' || rec.status === 'paused') && (
-              <>
-                <button type="button" className="btn btn-outline" onClick={rec.status === 'paused' ? rec.resume : rec.pause}>
-                  {rec.status === 'paused' ? `▶️ ${REC_COPY.resumeBtn}` : `⏸ ${REC_COPY.pauseBtn}`}
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          {supported && (
+            <>
+              {(rec.status === 'idle' || rec.status === 'starting') && (
+                <button type="button" className="btn btn-primary" onClick={rec.start} disabled={rec.status === 'starting'}>
+                  {rec.status === 'starting' ? REC_COPY.startingBtn : `🎙️ ${REC_COPY.startBtn}`}
                 </button>
-                <button type="button" className="btn btn-accent" onClick={onStop}>
-                  ⏹ {REC_COPY.stopBtn}
-                </button>
-              </>
-            )}
-          </div>
-        ) : (
+              )}
+              {(rec.status === 'recording' || rec.status === 'paused') && (
+                <>
+                  <button type="button" className="btn btn-outline" onClick={rec.status === 'paused' ? rec.resume : rec.pause}>
+                    {rec.status === 'paused' ? `▶️ ${REC_COPY.resumeBtn}` : `⏸ ${REC_COPY.pauseBtn}`}
+                  </button>
+                  <button type="button" className="btn btn-accent" onClick={onStop}>
+                    ⏹ {REC_COPY.stopBtn}
+                  </button>
+                </>
+              )}
+            </>
+          )}
+
+          {(rec.status === 'idle' || rec.status === 'error') && (
+            <label
+              className="btn btn-outline"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}
+            >
+              {REC_COPY.importBtn}
+              <input
+                type="file"
+                accept="audio/*"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  const picked = e.target.files?.[0];
+                  if (picked) void handleImport(picked);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          )}
+        </div>
+
+        <div className="t-meta" style={{ marginTop: 10 }}>
+          {REC_COPY.importHint}
+        </div>
+
+        {!supported && (
           <div
             role="alert"
             className="t-sub"
             style={{
+              marginTop: 14,
               padding: '12px 14px',
               borderRadius: 10,
               background: 'var(--surface-soft)',
@@ -101,6 +169,20 @@ export default function RecordPage({ onRecordingDone }: RecordPageProps) {
             </button>
           </div>
         )}
+      </div>
+
+      <div className="card" style={{ padding: 18, marginBottom: 16 }}>
+        <label htmlFor="pre-record-script" className="field-label" style={{ display: 'block', marginBottom: 6 }}>
+          {REC_COPY.scriptLabel}
+        </label>
+        <textarea
+          id="pre-record-script"
+          className="text-input"
+          rows={5}
+          value={script}
+          placeholder={REC_COPY.scriptPlaceholder}
+          onChange={(e) => setScript(e.target.value)}
+        />
       </div>
 
       <div

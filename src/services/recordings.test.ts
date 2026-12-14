@@ -59,6 +59,9 @@ describe('recordings service', () => {
     const updated = updateRecording('a', { title: '改名', note: '說明文字' }, storage);
     expect(updated[0]).toMatchObject({ id: 'a', title: '改名', note: '說明文字' });
     expect(loadRecordings(storage)[0].title).toBe('改名');
+    const withTranscript = updateRecording('a', { transcript: '整理好的逐字稿' }, storage);
+    expect(withTranscript[0].transcript).toBe('整理好的逐字稿');
+    expect(loadRecordings(storage)[0].transcript).toBe('整理好的逐字稿');
     const unchanged = updateRecording('nope', { title: 'x' }, storage);
     expect(unchanged).toHaveLength(1);
   });

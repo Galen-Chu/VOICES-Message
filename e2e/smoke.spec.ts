@@ -10,8 +10,8 @@ test('載入:品牌、頁籤與 Dashboard 內容', async ({ page }) => {
   await expect(page.getByRole('button', { name: '聲管 Dashboard' })).toBeVisible();
   await expect(page.getByRole('button', { name: '編發器 Voices' })).toBeVisible();
   await expect(page.getByRole('button', { name: '錄音記錄 Records' })).toBeVisible();
-  // V1 狀態與紅線
-  await expect(page.getByText('V1 錄音機')).toBeVisible();
+  // V2 狀態與紅線
+  await expect(page.getByText('V2 錄音＋AI 講稿')).toBeVisible();
   await expect(page.getByText('產品定位')).toBeVisible();
   await expect(page.getByText('資料紅線')).toBeVisible();
 });
@@ -32,6 +32,41 @@ test('錄音記錄:紅線標示與空狀態', async ({ page }) => {
   await expect(page.getByRole('main').getByText('錄音記錄 Records', { exact: true })).toBeVisible();
   await expect(page.getByText('🔒 音檔紅線')).toBeVisible();
   await expect(page.getByText('還沒有錄音記錄')).toBeVisible();
+});
+
+test('V2 匯入音檔、AI 無金鑰開設定 Modal、講稿送至文管庫(family:handoff:v1)', async ({ page }) => {
+  await page.goto(`${PATH}#record`);
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'idea.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('ID3fakeaudio') });
+
+  // 自動切到錄音記錄頁並顯示匯入項目與 AI 按鈕
+  await expect(page.getByRole('main').getByText('錄音記錄 Records', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('錄音標題')).toHaveValue('idea');
+
+  // 無金鑰點 AI 轉逐字稿 → 提示並開啟金鑰 Modal(IA-D8 唯讀文管庫金鑰勾選)
+  await page.getByRole('button', { name: '✨ AI 轉逐字稿' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('使用文管庫已設定的金鑰(唯讀)')).toBeVisible();
+  await dialog.getByRole('button', { name: '關閉' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // 輸入講稿後送至文管庫 → 寫入 family:handoff:v1
+  const transcript = page.getByLabel(/講稿／逐字稿/);
+  await transcript.fill('這是一段由聲管庫整理的語音講稿');
+  await page.getByRole('button', { name: '✍️ 送至文管庫' }).click();
+  await expect(page.getByRole('status')).toContainText('已送至文管庫');
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('family:handoff:v1') ?? '{}'));
+  expect(stored.v).toBe(1);
+  expect(stored.items).toHaveLength(1);
+  expect(stored.items[0]).toMatchObject({
+    from: 'voices-message',
+    to: 'text-message',
+    kind: 'caption',
+    text: '這是一段由聲管庫整理的語音講稿',
+  });
 });
 
 test('家族產品卡(Dashboard)', async ({ page }) => {

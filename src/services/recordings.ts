@@ -31,6 +31,8 @@ export interface RecordingMeta {
   createdAt: number;
   /** 說明(選填,空字串=未填)。 */
   note: string;
+  /** V2 講稿/逐字稿(選填;舊記錄沒有此欄亦相容,僅純文字落地)。 */
+  transcript?: string;
 }
 
 interface RecordingsStorageShape {
@@ -59,6 +61,7 @@ function isRecordingMeta(v: unknown): v is RecordingMeta {
     typeof r.sizeBytes === 'number' &&
     typeof r.createdAt === 'number' &&
     typeof r.note === 'string' &&
+    (r.transcript === undefined || typeof r.transcript === 'string') &&
     (typeof r.kind === 'string' && KNOWN_KINDS.has(r.kind as AudioKind))
   );
 }
@@ -101,10 +104,10 @@ export function addRecording(
   return { recordings, saveFailed: !persist(recordings, storage) };
 }
 
-/** 更新標題/說明(不存在=no-op);寫入失敗仍回傳記憶體版本。 */
+/** 更新標題/說明/講稿(不存在=no-op);寫入失敗仍回傳記憶體版本。 */
 export function updateRecording(
   id: string,
-  patch: { title?: string; note?: string },
+  patch: { title?: string; note?: string; transcript?: string },
   storage: StorageLike | null = defaultStorage(),
 ): RecordingMeta[] {
   const recordings = loadRecordings(storage).map((r) =>
@@ -113,6 +116,7 @@ export function updateRecording(
           ...r,
           ...(typeof patch.title === 'string' ? { title: patch.title } : {}),
           ...(typeof patch.note === 'string' ? { note: patch.note } : {}),
+          ...(typeof patch.transcript === 'string' ? { transcript: patch.transcript } : {}),
         }
       : r,
   );
