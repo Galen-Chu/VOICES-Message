@@ -8,7 +8,7 @@ const ROADMAP: Array<{ phase: string; title: string; desc: string }> = [
   { phase: 'V0 ✅', title: '骨架與設計文件', desc: 'repo、V-PLAN、CI/Pages 部署管線、設計系統(自文管庫複製)+ 首批純邏輯(音檔類型偵測、錄音格式探測)' },
   { phase: 'V1 ✅', title: '瀏覽器錄音機', desc: 'MediaRecorder 錄音/暫停/續錄、播放、下載(格式自動探測);錄音記錄僅 metadata 落地' },
   { phase: 'V2 ✅', title: '講稿與 AI 語音轉寫', desc: '本地音檔匯入、錄前提詞講稿、Gemini BYOK 語音轉逐字稿／社群貼文草稿（沿用 IA-D8 唯讀文管庫金鑰），並透過 family:handoff:v1 一鍵送至文管庫或媒管庫' },
-  { phase: 'V3', title: '音轉影片分發', desc: '波形+封面以 canvas 合成影片檔,交媒管庫發佈(家族 family:* 契約)——podcast RSS 託管屬遠期' },
+  { phase: 'V3 ✅', title: '音轉影片分發', desc: '純前端 Canvas 波形＋封面圖合成 9:16 Reels／Shorts、1:1、16:9 影片下載，並可一鍵將講稿交接給媒管庫發佈（零後端）' },
 ];
 
 const FAMILY: Array<{ name: string; desc: string; url: string }> = [

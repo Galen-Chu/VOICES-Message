@@ -15,6 +15,7 @@ import { AUDIO_KIND_EXT } from '../utils/audioKind';
 import { buildDownloadFilename } from '../utils/downloadName';
 import { formatBytes, formatDateTime, formatDuration } from '../utils/format';
 import ConfirmModal from './ConfirmModal';
+import VideoExportModal from './VideoExportModal';
 import { VoiceAiKeyModal, VoiceAiResultModal } from './VoiceAiModals';
 
 /** 本工作階段仍在記憶體的音檔(blob 供 Gemini AI 轉寫,url 供播放/下載)。 */
@@ -124,10 +125,13 @@ export default function RecordingsPage({
 }: RecordingsPageProps) {
   const ai = useVoiceAi();
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [videoExportId, setVideoExportId] = useState<string | null>(null);
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [, setKeyVersion] = useState(0);
 
   const pendingDelete = records.find((r) => r.id === pendingDeleteId) ?? null;
+  const videoExportRecord = records.find((r) => r.id === videoExportId) ?? null;
+  const videoExportSession = videoExportId ? sessions[videoExportId] ?? null : null;
   const activeKey = resolveActiveKey();
   const keyBadgeText = !activeKey.key.trim()
     ? AI_COPY.keySourceNone
@@ -245,6 +249,14 @@ export default function RecordingsPage({
                         ? RECORDS_COPY.aiBusyPost
                         : RECORDS_COPY.aiPostBtn}
                     </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      disabled={ai.busy}
+                      onClick={() => setVideoExportId(r.id)}
+                    >
+                      {RECORDS_COPY.videoExportBtn}
+                    </button>
                     {isThisBusy && (
                       <button type="button" className="btn btn-outline" onClick={ai.stop}>
                         {RECORDS_COPY.aiStopBtn}
@@ -305,6 +317,18 @@ export default function RecordingsPage({
           }}
           onNotice={onNotice}
           onClose={ai.clearOutput}
+        />
+      )}
+
+      {videoExportRecord && videoExportSession && (
+        <VideoExportModal
+          audioBlob={videoExportSession.blob}
+          durationSec={videoExportRecord.durationSec}
+          initialTitle={videoExportRecord.title}
+          initialSubtitle={videoExportRecord.note}
+          handoffText={videoExportRecord.transcript ?? ''}
+          onSendToMedia={(text) => onSendToFamily('media-message', text)}
+          onClose={() => setVideoExportId(null)}
         />
       )}
 

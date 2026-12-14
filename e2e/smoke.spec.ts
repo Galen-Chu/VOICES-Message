@@ -10,8 +10,8 @@ test('載入:品牌、頁籤與 Dashboard 內容', async ({ page }) => {
   await expect(page.getByRole('button', { name: '聲管 Dashboard' })).toBeVisible();
   await expect(page.getByRole('button', { name: '編發器 Voices' })).toBeVisible();
   await expect(page.getByRole('button', { name: '錄音記錄 Records' })).toBeVisible();
-  // V2 狀態與紅線
-  await expect(page.getByText('V2 錄音＋AI 講稿')).toBeVisible();
+  // V3 狀態與紅線
+  await expect(page.getByText('V3 錄音＋AI 講稿＋音轉影片')).toBeVisible();
   await expect(page.getByText('產品定位')).toBeVisible();
   await expect(page.getByText('資料紅線')).toBeVisible();
 });
@@ -34,13 +34,13 @@ test('錄音記錄:紅線標示與空狀態', async ({ page }) => {
   await expect(page.getByText('還沒有錄音記錄')).toBeVisible();
 });
 
-test('V2 匯入音檔、AI 無金鑰開設定 Modal、講稿送至文管庫(family:handoff:v1)', async ({ page }) => {
+test('V2+V3 匯入音檔、AI 無金鑰開設定 Modal、V3 音轉影片 Modal、講稿送至文管庫(family:handoff:v1)', async ({ page }) => {
   await page.goto(`${PATH}#record`);
   await page
     .locator('input[type="file"]')
     .setInputFiles({ name: 'idea.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('ID3fakeaudio') });
 
-  // 自動切到錄音記錄頁並顯示匯入項目與 AI 按鈕
+  // 自動切到錄音記錄頁並顯示匯入項目與 AI/V3 按鈕
   await expect(page.getByRole('main').getByText('錄音記錄 Records', { exact: true })).toBeVisible();
   await expect(page.getByLabel('錄音標題')).toHaveValue('idea');
 
@@ -51,6 +51,14 @@ test('V2 匯入音檔、AI 無金鑰開設定 Modal、講稿送至文管庫(fami
   await expect(dialog.getByText('使用文管庫已設定的金鑰(唯讀)')).toBeVisible();
   await dialog.getByRole('button', { name: '關閉' }).click();
   await expect(dialog).toHaveCount(0);
+
+  // V3 音轉影片 Modal 開啟、畫幅切換與誠實標示
+  await page.getByRole('button', { name: /音轉影片/ }).click();
+  const videoDialog = page.getByRole('dialog');
+  await expect(videoDialog).toBeVisible();
+  await expect(videoDialog.getByText(/全程在瀏覽器記憶體以 Canvas/)).toBeVisible();
+  await videoDialog.getByRole('button', { name: '關閉' }).click();
+  await expect(videoDialog).toHaveCount(0);
 
   // 輸入講稿後送至文管庫 → 寫入 family:handoff:v1
   const transcript = page.getByLabel(/講稿／逐字稿/);

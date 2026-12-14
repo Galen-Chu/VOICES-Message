@@ -42,19 +42,19 @@ export const TAB_LABELS: Record<TabKey, string> = {
 /** Dashboard(V0 落地頁延續 + V1 錄音 + V2 AI 講稿)。 */
 export const VOICES_COPY = {
   brand: '聲管庫 Voices',
-  tagline: '聲音為主、文字是講稿——錄音、匯入、AI 整理講稿並交接發佈的聲音內容工作流',
-  statusBadge: 'V2 錄音＋AI 講稿',
+  tagline: '聲音為主、文字是講稿——錄音、AI 整理講稿到純前端音轉影片的聲音內容工作流',
+  statusBadge: 'V3 錄音＋AI 講稿＋音轉影片',
   statusTitle: '產品狀態',
   statusDesc:
-    '瀏覽器錄音機與 V2 講稿工作流已上線:錄音/暫停/續錄、匯入本地音檔、錄前提詞講稿、Gemini BYOK 語音轉逐字稿／社群貼文草稿，並可一鍵送至文管庫或媒管庫（僅交接文字、音檔不落地）。',
+    '瀏覽器錄音機、V2 講稿 AI 與 V3 純前端音轉影片全數上線:支援錄音/匯入音檔、Gemini 語音轉逐字稿／貼文草稿、Canvas 波形＋封面合成 Reels/Shorts/YouTube 影片，並可一鍵將講稿交接給文管庫或媒管庫（零後端、音檔不落地）。',
   positioningTitle: '產品定位',
   positioningDesc:
-    '家族第三條產品線:文管庫負責文字工作流、媒管庫負責媒體發佈,本產品負責聲音內容——先做「短語音+講稿」(零後端、瀏覽器錄音與 AI 整理),podcast 節目線為遠期(需音檔託管,屆時才觸發後端決策)',
+    '家族第三條產品線:文管庫負責文字工作流、媒管庫負責媒體發佈,本產品負責聲音內容——先做「短語音+講稿+音轉影片」(零後端、瀏覽器錄音與 AI 整理),podcast 節目線為遠期(需音檔託管,屆時才觸發後端決策)',
   roadmapTitle: '發展路線',
   familyTitle: '家族產品',
   familyDesc: '同源部署、各自獨立 repo,跨產品走 family:* 契約鍵(見 V-PLAN §5)',
   redlineTitle: '資料紅線',
-  redlineDesc: '音檔僅存瀏覽器記憶體、絕不落地、絕不經後端——落地僅 metadata 與純文字講稿',
+  redlineDesc: '音檔與合成影片僅存瀏覽器記憶體、絕不落地、絕不經後端——落地僅 metadata 與純文字講稿',
   ctaBtn: '開始錄音',
 };
 
@@ -107,6 +107,7 @@ export const RECORDS_COPY = {
   aiBusyTranscribe: '轉寫逐字稿中…',
   aiBusyPost: '整理貼文草稿中…',
   aiStopBtn: '⏹ 停止',
+  videoExportBtn: '🎬 音轉影片（Reels / Shorts）',
   copyBtn: '📋 複製講稿',
   sendToTextBtn: '✍️ 送至文管庫',
   sendToMediaBtn: '🎬 送至媒管庫',
@@ -122,6 +123,34 @@ export const RECORDS_COPY = {
     ogg: 'OGG',
     unknown: '未知格式',
   } satisfies Record<AudioKind, string>,
+};
+
+/** V3 純前端音轉影片 Modal 文案。 */
+export const VIDEO_EXPORT_COPY = {
+  modalTitle: '🎬 音轉影片（V3 純前端合成）',
+  honestNote:
+    '全程在瀏覽器記憶體以 Canvas + Web Audio 合成，絕不落地、絕不經後端。MediaRecorder 為即時錄製（30 秒語音約需 30 秒合成）。',
+  unsupported: '此瀏覽器不支援 Canvas.captureStream 或影片 MediaRecorder 編碼，請改用最新版 Chrome / Edge / Safari。',
+  presetLabel: '影片畫幅',
+  themeLabel: '背景配色',
+  titleLabel: '畫面主標題',
+  subtitleLabel: '副標／簡介（選填）',
+  subtitlePlaceholder: '例如：EP.01 個人品牌日常筆記',
+  coverLabel: '背景封面圖（選填，僅存記憶體）',
+  coverPick: '🖼️ 選擇封面圖',
+  coverClear: '移除封面',
+  renderBtn: '▶️ 開始合成影片',
+  reRenderBtn: '🔄 重新合成',
+  cancelBtn: '⏹ 取消合成',
+  rendering: (pct: number) => `合成中… ${pct}%（請勿關閉分頁）`,
+  previewLabel: (w: number, h: number) => `即時畫面預覽（${w}×${h}）`,
+  doneTitle: (ext: string, size: string) => `✅ 影片合成完成（${ext} · ${size}）`,
+  downloadBtn: (ext: string) => `下載影片（.${ext.toLowerCase()}）`,
+  handoffMediaBtn: '🎬 把講稿送至媒管庫並開啟 ↗',
+  handoffMediaHint:
+    '瀏覽器安全限制無法透過 localStorage 傳送影片檔：請先點「下載影片」，再到媒管庫選取剛下載的影片檔（講稿已自動放進媒庫收件匣）。',
+  failedFallback: '影片合成失敗，請確認音檔格式可播放後再試',
+  close: '關閉',
 };
 
 /** V2 Gemini BYOK 音訊 AI 金鑰與結果 Modal 文案(對齊媒管庫 IA-D8 慣例)。 */
