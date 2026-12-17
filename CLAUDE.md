@@ -11,6 +11,8 @@ npm test           # 單元測試(vitest)
 npm run test:e2e   # Playwright E2E(serve dist;跑之前先 npm run build)
 npm run test:contrast    # WCAG AA 對比度稽核(scripts/contrast-audit.mjs)
 npm run test:typography  # 字體規格稽核(scripts/typography-audit.mjs;2026-11-20 自文管庫推廣,接入 ci.yml/deploy.yml)
+npm run build:worker     # Cloudflare Worker 鏡像站建置(--mode worker,base '/',輸出 dist-worker/)
+npm run deploy:worker    # 手動部署 Worker 鏡像站(wrangler.jsonc 的 build.command 會先跑 build:worker);部署後在 docs/DEPLOYS.md 加一列
 ```
 
 ## 架構(V1 錄音機 + V2 講稿與 AI 語音轉寫)
@@ -25,7 +27,7 @@ npm run test:typography  # 字體規格稽核(scripts/typography-audit.mjs;2026-
 - `src/components/` — Sidebar(三頁籤+三方家族互連)/ Dashboard(V2 狀態+路線圖)/ RecordPage(錄音機+本地音檔匯入+錄前提詞大綱)/ RecordingsPage(inline 編輯標題/說明/講稿、Gemini AI 轉逐字稿與貼文草稿、複製與送至文管庫/媒管庫、刪除確認 Modal)/ VoiceAiModals(IA-D8 金鑰設定 Modal + 人審結果 Modal)/ ConfirmModal(Esc+初始焦點)
 - `src/constants.ts` — UI 字串集中(TAB_LABELS/REC_COPY/RECORDER_ERROR_COPY/RECORDS_COPY/AI_COPY/AI_ERROR_COPY/NOTICE_COPY)
 - `src/index.css` — 設計系統自文管庫整套複製(深色模式、WCAG AA 已驗證 token;調整 palette 時重跑 `npm run test:contrast`);**2026-11-20 字體規格系統自文管庫推廣**——`:root` 字級/字重/行高 token+`.t-*` 角色類別(級數表見文管庫 `docs/UIUX.md` §六),元件不得寫 inline 字級/字重/行高字面值(`npm run test:typography` 守門)
-- `vite.config.ts` 的 `base: '/VOICES-Message/'` 為 Pages 子路徑所需,勿移除
+- `vite.config.ts` 的 base 依 mode 切換:預設 `'/VOICES-Message/'`(Pages 子路徑所需,勿移除)、`--mode worker` 為 `'/'`(Worker 根路徑);兩目標產物分開(`dist/` vs `dist-worker/`)
 - 後端:**無**(V0–V3 設計零後端;podcast 託管屬遠期,屆時才觸發後端決策)
 
 ## 紅線(修改時勿破壞)
@@ -40,6 +42,8 @@ npm run test:typography  # 字體規格稽核(scripts/typography-audit.mjs;2026-
 - PR:`.github/workflows/ci.yml`(vitest → 對比度 → 字體 → build → Playwright)
 - main push:`deploy.yml`(test → 對比度 → 字體 → build → E2E → Pages;**E2E 是部署閘門**)
 - 對比度稽核=`npm run test:contrast`(解析 `src/index.css` token,未達 WCAG AA 4.5:1 即 exit 1)
+- **Cloudflare Worker 鏡像站(V-PLAN D9,2026-12-17)**:`voices-message.c415sc415s.workers.dev`,純靜態資產、維護者本機手動部署,不接 CI;家族交接/共用金鑰在該站無效(非同源)。紀錄、驗證與限制見 `docs/DEPLOYS.md`
+- 地雷:`preview` 必須維持 `vite preview`(Playwright webServer 依賴,E2E 是 Pages 部署閘門);wrangler 自動設定曾改成 `wrangler dev`,並部署出 base 錯誤的白畫面 Worker——部署成敗看線上 JS 的 content-type,不看 Success 字樣
 
 ## 慣例(沿用家族紀律)
 

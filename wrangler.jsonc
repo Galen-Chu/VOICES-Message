@@ -1,0 +1,17 @@
+// Cloudflare Workers 靜態資產部署(獨立站;正式站仍為 GitHub Pages)——見 docs/DEPLOYS.md
+// 部署:npm run deploy:worker(或 npx wrangler deploy,build.command 會先建置 dist-worker/)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "voices-message",
+  "compatibility_date": "2026-12-10",
+  "observability": {
+    "enabled": true
+  },
+  "build": {
+    "command": "npm run build:worker"
+  },
+  "assets": {
+    "directory": "./dist-worker",
+    "not_found_handling": "single-page-application"
+  }
+}

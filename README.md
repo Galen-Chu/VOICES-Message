@@ -30,11 +30,14 @@ npm run test:e2e # E2E smoke(Playwright,serve dist;需先 npm run build)
 
 push 到 `main` 即觸發 `.github/workflows/deploy.yml`:單元測試 → WCAG AA 對比度稽核 → 建置 → E2E smoke(部署閘門)→ 發佈到 GitHub Pages。PR 另有 CI 檢查。
 
+另有一個獨立的 **Cloudflare Workers 鏡像站**(純靜態、手動部署):`npm run deploy:worker`。該站與 github.io 不同源,家族交接與共用金鑰無效;部署紀錄與驗證方式見 [`docs/DEPLOYS.md`](docs/DEPLOYS.md)。
+
 > 隱私說明:本專案**沒有後端**。音檔僅存在瀏覽器記憶體,匯出由瀏覽器直接產生下載;錄音記錄僅 metadata(檔名/時長/說明)存於各自瀏覽器。
 
 ## 文件導覽
 
 - [`docs/V-PLAN.md`](docs/V-PLAN.md) — 產品規劃:平台現實查證、決策記錄 D1–D7、分期
+- [`docs/DEPLOYS.md`](docs/DEPLOYS.md) — 部署紀錄:Pages 與 Worker 兩個目標、Worker 部署表與探針
 - [`CLAUDE.md`](CLAUDE.md) — 工程慣例:架構、紅線、CI/CD
 - [`LICENSE`](LICENSE) — MIT License
 

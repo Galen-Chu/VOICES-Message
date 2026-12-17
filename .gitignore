@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-ssr
+dist-worker
 *.local
 .env
 .env.production
@@ -11,3 +12,9 @@ test-results/
 playwright-report/
 worker/.wrangler/
 worker/.dev.vars
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
